@@ -1,0 +1,8 @@
+{
+  "name": "RestoMe Waiter Tab",
+  "short_name": "Waiter Tab",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#007AFF"
+}

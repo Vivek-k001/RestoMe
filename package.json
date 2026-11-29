@@ -1,0 +1,22 @@
+{
+  "name": "restome-monorepo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "RestoMe — Multi-Device Restaurant & Hotel Operations Platform (Separate Desktop, TV, Tablet, Mobile apps + Node/Socket.io/MongoDB Server)",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,BILLER,KITCHEN,WAITER,MANAGER -c green,blue,yellow,cyan,magenta \"npm run dev:server\" \"npm run dev:biller\" \"npm run dev:kitchen\" \"npm run dev:waiter\" \"npm run dev:manager\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:biller": "npm --workspace=@restome/biller-desktop run dev",
+    "electron:biller": "npm --workspace=@restome/biller-desktop run electron:dev",
+    "dev:kitchen": "npm --workspace=@restome/kitchen-tv run dev",
+    "dev:waiter": "npm --workspace=@restome/waiter-tab run dev",
+    "dev:manager": "npm --workspace=@restome/manager-mobile run dev",
+    "build": "npm --workspace=@restome/biller-desktop run build && npm --workspace=@restome/kitchen-tv run build && npm --workspace=@restome/waiter-tab run build && npm --workspace=@restome/manager-mobile run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
