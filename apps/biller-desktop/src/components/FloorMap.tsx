@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { Users, Merge, Scissors, Phone, ArrowRightLeft, Receipt, UserPlus, Sparkles, AlertTriangle } from 'lucide-react';
+import { Users, Merge, Scissors, Phone, ArrowRightLeft, Receipt, UserPlus, Check, AlertTriangle } from 'lucide-react';
 import { useRestoClientStore } from '@shared/createRestoClientStore';
 import type { RestaurantTable, TableZone } from '@shared/types';
 import clsx from 'clsx';
 
-const STATUS_STYLE = {
-  available:    { label: 'Available',    bg: 'bg-white',          border: 'border-[#34C759]', dot: 'bg-[#34C759]', badge: 'bg-[#34C759]/10 text-[#238A3D]' },
-  occupied:     { label: 'Occupied',     bg: 'bg-[#007AFF]/5',  border: 'border-[#007AFF]', dot: 'bg-[#007AFF]', badge: 'bg-[#007AFF]/10 text-[#007AFF]' },
-  billed:       { label: 'Waiting to Pay', bg: 'bg-[#FFCC00]/10', border: 'border-[#FFCC00]', dot: 'bg-[#FFCC00]', badge: 'bg-[#FFCC00]/20 text-[#8F6F00]' },
-  awaiting_bus: { label: 'Needs Cleaning', bg: 'bg-[#FF5A52]/5',  border: 'border-[#FF5A52]', dot: 'bg-[#FF5A52]', badge: 'bg-[#FF5A52]/10 text-[#FF5A52]' },
-  reserved:     { label: 'Reserved',     bg: 'bg-[#AF52DE]/5',  border: 'border-[#AF52DE]', dot: 'bg-[#AF52DE]', badge: 'bg-[#AF52DE]/10 text-[#AF52DE]' },
+const STATUS_META = {
+  available:    { label: 'Available',      dot: '#34C759' },
+  occupied:     { label: 'Seated',         dot: '#007AFF' },
+  billed:       { label: 'Waiting to pay', dot: '#FFCC00' },
+  awaiting_bus: { label: 'Needs cleaning', dot: '#FF5A52' },
+  reserved:     { label: 'Reserved',       dot: '#AF52DE' },
 };
 
 function elapsedMins(iso?: string): number {
@@ -42,7 +42,6 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
   const zones = (snapshot?.venue.zones ?? ['Main Dining', 'Outdoor Patio', 'VIP Lounge', 'Hotel Rooms']) as TableZone[];
   const currency = snapshot?.venue.currencySymbol || '$';
 
-  // Hide child merged tables from direct grid
   const visibleTables = tables.filter((t) => !tables.some((p) => p.mergedWith?.includes(t.id)));
   const filteredTables = activeZone === 'All' ? visibleTables : visibleTables.filter((t) => t.zone === activeZone);
 
@@ -62,27 +61,25 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
       if (tbl.status === 'available' || tbl.isMergeParent) toggleMerge(tbl.id);
       return;
     }
-    if (transferFromId) {
-      if (tbl.status === 'available') {
-        await transferTable(transferFromId, tbl.id);
-        setTransferFromId(null);
-      }
+    if (transferFromId && tbl.status === 'available') {
+      await transferTable(transferFromId, tbl.id);
+      setTransferFromId(null);
     }
   }
 
   return (
     <div>
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* Quiet Controls Row */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="flex flex-wrap items-center gap-2">
           {(['All', ...zones] as const).map((z) => (
             <button
               key={z}
               onClick={() => setActiveZone(z)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+              className={`h-9 px-3 text-sm font-medium rounded-lg border transition-colors duration-150 ${
                 activeZone === z
-                  ? 'bg-[#007AFF] text-white border-[#007AFF]'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                  ? 'bg-[#1F1B16] text-[#FDFBF7] border-[#1F1B16]'
+                  : 'bg-white text-[#5E554A] border-[#1F1B16]/[0.08] hover:text-[#1F1B16]'
               }`}
             >
               {z}
@@ -92,9 +89,9 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
 
         <div className="flex items-center gap-2">
           {transferFromId && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#30B0C7]/10 border border-[#30B0C7] text-xs font-semibold text-[#17788B]">
-              <span>Select an Available destination table...</span>
-              <button onClick={() => setTransferFromId(null)} className="underline">Cancel</button>
+            <div className="h-9 px-3 rounded-lg bg-[#EFE9DF] border border-[#1F1B16]/12 flex items-center gap-3 text-xs text-[#1F1B16]">
+              <span>Select an available table to move guests</span>
+              <button onClick={() => setTransferFromId(null)} className="underline font-medium">Cancel</button>
             </div>
           )}
 
@@ -104,52 +101,43 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
               setMergeSelection([]);
               setTransferFromId(null);
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+            className={`h-9 px-3 text-sm font-medium rounded-lg border inline-flex items-center gap-2 transition-colors duration-150 ${
               mergeMode
-                ? 'bg-[#FF9500] text-white border-[#FF9500]'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#EFE9DF] text-[#1F1B16] border-[#1F1B16]/25'
+                : 'bg-white text-[#5E554A] border-[#1F1B16]/[0.08] hover:text-[#1F1B16]'
             }`}
           >
-            <Merge size={14} /> {mergeMode ? 'Cancel Merge' : 'Merge Tables'}
+            <Merge size={16} strokeWidth={1.5} />
+            <span>{mergeMode ? 'Cancel merge' : 'Merge tables'}</span>
           </button>
 
           {mergeMode && mergeSelection.length >= 2 && (
             <button
               onClick={confirmMerge}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#34C759] text-white hover:bg-[#2DB04C]"
+              className="h-9 px-4 text-sm font-medium rounded-lg bg-[#007AFF] text-white hover:bg-[#0066DD] transition-colors duration-150"
             >
-              Confirm Merge ({mergeSelection.length} tables)
+              Merge {mergeSelection.length} tables
             </button>
           )}
         </div>
       </div>
 
-      {/* Status Legend */}
-      <div className="flex flex-wrap items-center gap-4 mb-5 px-3 py-2 bg-white border border-slate-200 rounded-lg">
-        {Object.entries(STATUS_STYLE).map(([key, st]) => {
-          const count = visibleTables.filter((t) => t.status === key).length;
-          return (
-            <div key={key} className="flex items-center gap-1.5 text-xs text-slate-600">
-              <span className={`w-2.5 h-2.5 rounded-full ${st.dot}`} />
-              <span className="font-medium">{st.label}</span>
-              <span className="text-slate-400">({count})</span>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Zone Grids */}
+      {/* Zones */}
       {zones
         .filter((z) => activeZone === 'All' || z === activeZone)
         .map((zone) => {
           const list = filteredTables.filter((t) => t.zone === zone);
           if (!list.length) return null;
           return (
-            <div key={zone} className="mb-7">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{zone}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+            <section key={zone} className="mb-8">
+              <div className="flex items-baseline justify-between mb-3">
+                <h2 className="text-sm font-medium text-[#5E554A]">{zone}</h2>
+                <span className="text-xs font-mono tabular text-[#7B7266]">{list.length} tables</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {list.map((tbl) => {
-                  const st = STATUS_STYLE[tbl.status];
+                  const st = STATUS_META[tbl.status];
                   const activeOrder = orders.find((o) => o.tableId === tbl.id && o.payment?.status !== 'paid');
                   const mins = elapsedMins(tbl.seatedAt);
                   const resMins = minsUntilReservation(tbl.reservation);
@@ -161,43 +149,45 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
                       key={tbl.id}
                       onClick={() => handleCardClick(tbl)}
                       className={clsx(
-                        'rounded-xl border p-3.5 flex flex-col justify-between transition-colors',
-                        st.bg,
-                        st.border,
-                        (mergeMode || isTransferTarget) && 'cursor-pointer',
-                        isMergeSelected && 'ring-2 ring-[#FF9500] ring-offset-1',
-                        isTransferTarget && 'ring-2 ring-[#30B0C7] ring-offset-1'
+                        'bg-white rounded-xl border p-5 flex flex-col justify-between min-h-[176px] shadow-[0_1px_2px_rgba(31,27,22,0.04)] transition-colors duration-150',
+                        isMergeSelected
+                          ? 'border-[#007AFF] ring-1 ring-[#007AFF]'
+                          : isTransferTarget
+                            ? 'border-[#30B0C7] ring-1 ring-[#30B0C7] cursor-pointer'
+                            : mergeMode && (tbl.status === 'available' || tbl.isMergeParent)
+                              ? 'border-[#1F1B16]/20 hover:border-[#007AFF] cursor-pointer'
+                              : 'border-[#1F1B16]/[0.08]'
                       )}
                     >
                       <div>
-                        {/* Header row */}
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="text-sm font-bold text-slate-900">{tbl.number}</h3>
-                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                              <Users size={11} /> {tbl.capacity} seats
-                              {tbl.assignedWaiterName && ` · ${tbl.assignedWaiterName.split(' ')[0]}`}
-                            </p>
-                          </div>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${st.badge}`}>
-                            {st.label}
+                        {/* Header: Table Name + Signature Dot & Status */}
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-display text-2xl leading-none text-[#1F1B16]">{tbl.number}</h3>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E554A]">
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: st.dot }} />
+                            <span>{st.label}</span>
                           </span>
                         </div>
 
-                        {/* Guest & CRM Info */}
+                        <p className="text-xs font-mono tabular text-[#7B7266] mt-1 flex items-center gap-1.5">
+                          <Users size={14} strokeWidth={1.5} />
+                          <span>{tbl.capacity} seats</span>
+                          {tbl.assignedWaiterName && <span>· {tbl.assignedWaiterName.split(' ')[0]}</span>}
+                        </p>
+
+                        {/* Guest & Allergy Context */}
                         {tbl.guestName && (
-                          <div className="mt-2.5 pt-2 border-t border-slate-200/70">
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="text-xs font-semibold text-slate-800 truncate">{tbl.guestName}</span>
+                          <div className="mt-3 pt-3 border-t border-[#1F1B16]/[0.06]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-medium text-[#1F1B16] truncate">{tbl.guestName}</span>
                               {tbl.guestTier === 'VIP Gold' && (
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#AF52DE]/15 text-[#AF52DE]">
-                                  VIP
-                                </span>
+                                <span className="text-xs font-mono text-[#AF52DE]">VIP</span>
                               )}
                             </div>
                             {tbl.guestAllergies && tbl.guestAllergies.length > 0 && (
-                              <p className="text-[11px] font-semibold text-[#FF5A52] flex items-center gap-1 mt-1">
-                                <AlertTriangle size={11} /> Allergy: {tbl.guestAllergies.join(', ')}
+                              <p className="text-xs text-[#FF5A52] flex items-center gap-1.5 mt-1">
+                                <AlertTriangle size={14} strokeWidth={1.5} />
+                                <span>Allergy: {tbl.guestAllergies.join(', ')}</span>
                               </p>
                             )}
                           </div>
@@ -205,64 +195,58 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
 
                         {/* Reservation Details */}
                         {tbl.status === 'reserved' && tbl.reservation && (
-                          <div className="mt-2.5 pt-2 border-t border-[#AF52DE]/20 space-y-1">
-                            <p className="text-xs font-bold text-[#AF52DE] truncate">
-                              {tbl.reservation.guestName} ({tbl.reservation.partySize} guests)
+                          <div className="mt-3 pt-3 border-t border-[#1F1B16]/[0.06] space-y-1">
+                            <p className="text-sm font-medium text-[#1F1B16] truncate">
+                              {tbl.reservation.guestName} · {tbl.reservation.partySize} guests
                             </p>
-                            <p className="text-[11px] text-slate-600">
-                              Time: {tbl.reservation.time}
+                            <p className="text-xs font-mono tabular text-[#5E554A]">
+                              {tbl.reservation.time}
                               {resMins !== null && resMins <= 45 && resMins >= -15 && (
-                                <span className="ml-1.5 text-[#FF9500] font-semibold">
-                                  ({resMins > 0 ? `in ${resMins}m` : 'Now / Hold'})
+                                <span className="ml-2 text-[#FF9500]">
+                                  {resMins > 0 ? `in ${resMins}m` : 'Hold'}
                                 </span>
                               )}
                               {resMins !== null && resMins < -15 && (
-                                <span className="ml-1.5 text-[#FF5A52] font-bold">(Guest Late)</span>
+                                <span className="ml-2 text-[#FF5A52]">Guest late</span>
                               )}
                             </p>
                             {tbl.reservation.notes && (
-                              <p className="text-[11px] text-slate-500 italic line-clamp-2">
-                                "{tbl.reservation.notes}"
-                              </p>
+                              <p className="text-xs text-[#7B7266] line-clamp-1">{tbl.reservation.notes}</p>
                             )}
                           </div>
                         )}
 
-                        {/* Running Order Total & Timer */}
+                        {/* Seated Time & Running Bill */}
                         {(tbl.status === 'occupied' || tbl.status === 'billed') && (
-                          <div className="mt-2 flex items-center justify-between text-xs">
-                            <span className="text-slate-500">{mins}m seated</span>
+                          <div className="mt-3 flex items-center justify-between text-xs font-mono tabular">
+                            <span className="text-[#7B7266]">{mins}m seated</span>
                             {activeOrder && (
-                              <span className="font-bold text-slate-900">
+                              <span className="text-sm font-medium text-[#1F1B16]">
                                 {currency}{activeOrder.total.toFixed(2)}
                               </span>
                             )}
                           </div>
                         )}
-
-                        {tbl.comments && tbl.status !== 'reserved' && (
-                          <p className="mt-1.5 text-[11px] text-slate-500 italic line-clamp-1">
-                            Note: {tbl.comments}
-                          </p>
-                        )}
                       </div>
 
-                      {/* Footer Action Buttons */}
+                      {/* Footer Actions */}
                       {!mergeMode && !transferFromId && (
-                        <div className="mt-3 pt-2 border-t border-slate-200/70 flex flex-wrap gap-1.5">
+                        <div className="mt-4 pt-3 border-t border-[#1F1B16]/[0.06] flex items-center gap-2">
                           {tbl.status === 'available' && (
                             <>
                               <button
                                 onClick={(e) => { e.stopPropagation(); onSeatWalkIn(tbl); }}
-                                className="flex-1 flex items-center justify-center gap-1 py-1.5 px-2 rounded bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0066DD]"
+                                className="flex-1 h-8 px-3 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#332D25] transition-colors duration-150"
                               >
-                                <UserPlus size={12} /> Seat
+                                <UserPlus size={14} strokeWidth={1.5} />
+                                <span>Seat</span>
                               </button>
                               <button
                                 onClick={(e) => { e.stopPropagation(); onReserve(tbl); }}
-                                className="flex items-center justify-center gap-1 py-1.5 px-2 rounded border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:border-[#AF52DE] hover:text-[#AF52DE]"
+                                className="h-8 px-3 rounded-lg border border-[#1F1B16]/12 bg-white text-[#5E554A] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:text-[#1F1B16] hover:bg-[#F7F4EE] transition-colors duration-150"
                               >
-                                <Phone size={12} /> Book
+                                <Phone size={14} strokeWidth={1.5} />
+                                <span>Book</span>
                               </button>
                             </>
                           )}
@@ -277,9 +261,9 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
                                   comments: tbl.reservation?.notes,
                                 });
                               }}
-                              className="w-full py-1.5 px-2 rounded bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0066DD]"
+                              className="w-full h-8 px-3 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium hover:bg-[#332D25] transition-colors duration-150"
                             >
-                              Seat Reserved Party
+                              Seat reserved party
                             </button>
                           )}
 
@@ -288,17 +272,18 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
                               {activeOrder && (
                                 <button
                                   onClick={(e) => { e.stopPropagation(); onOpenBill(activeOrder.id); }}
-                                  className="flex-1 flex items-center justify-center gap-1 py-1.5 px-2 rounded bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                                  className="flex-1 h-8 px-3 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#332D25] transition-colors duration-150"
                                 >
-                                  <Receipt size={12} /> Bill
+                                  <Receipt size={14} strokeWidth={1.5} />
+                                  <span>Bill</span>
                                 </button>
                               )}
                               <button
                                 onClick={(e) => { e.stopPropagation(); setTransferFromId(tbl.id); }}
-                                className="flex items-center justify-center gap-1 py-1.5 px-2 rounded border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:border-[#30B0C7]"
-                                title="Transfer Table"
+                                className="h-8 w-8 rounded-lg border border-[#1F1B16]/12 bg-white text-[#5E554A] inline-flex items-center justify-center hover:text-[#1F1B16] hover:bg-[#F7F4EE] transition-colors duration-150"
+                                title="Move table"
                               >
-                                <ArrowRightLeft size={12} />
+                                <ArrowRightLeft size={14} strokeWidth={1.5} />
                               </button>
                             </>
                           )}
@@ -306,19 +291,21 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
                           {tbl.status === 'awaiting_bus' && (
                             <button
                               onClick={(e) => { e.stopPropagation(); cleanTable(tbl.id); }}
-                              className="w-full flex items-center justify-center gap-1 py-1.5 px-2 rounded bg-[#34C759] text-white text-xs font-semibold hover:bg-[#2DB04C]"
+                              className="w-full h-8 px-3 rounded-lg border border-[#34C759] bg-white text-[#1F1B16] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#34C759]/10 transition-colors duration-150"
                             >
-                              <Sparkles size={12} /> Cleaned — Make Free
+                              <Check size={14} strokeWidth={1.5} className="text-[#34C759]" />
+                              <span>Cleaned — make free</span>
                             </button>
                           )}
 
                           {tbl.isMergeParent && (
                             <button
                               onClick={(e) => { e.stopPropagation(); splitTable(tbl.id); }}
-                              className="flex items-center justify-center gap-1 py-1.5 px-2 rounded border border-[#FF9500] text-[#FF9500] text-xs font-medium hover:bg-[#FF9500]/10"
+                              className="h-8 px-2.5 rounded-lg border border-[#1F1B16]/12 bg-white text-[#5E554A] text-xs font-medium inline-flex items-center gap-1 hover:text-[#1F1B16]"
                               title="Split merged tables"
                             >
-                              <Scissors size={12} /> Split
+                              <Scissors size={14} strokeWidth={1.5} />
+                              <span>Split</span>
                             </button>
                           )}
                         </div>
@@ -327,7 +314,7 @@ export default function FloorMap({ onReserve, onSeatWalkIn, onOpenBill }: Props)
                   );
                 })}
               </div>
-            </div>
+            </section>
           );
         })}
     </div>

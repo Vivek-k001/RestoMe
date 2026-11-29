@@ -26,7 +26,7 @@ export default function LeftoverPanel() {
       unit,
       reason,
       estimatedLoss,
-      loggedBy: 'Kitchen Crew',
+      loggedBy: 'Kitchen',
     });
     setName('');
     setQuantity(1);
@@ -36,100 +36,95 @@ export default function LeftoverPanel() {
   const totalLoss = leftovers.reduce((s, l) => s + l.estimatedLoss, 0);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      {/* Left: Leftover & Waste Log */}
-      <div className="bg-[#1E293B] border border-slate-700 rounded-xl p-5 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="bg-[#1C1A18] border border-[#EFE9DE]/10 rounded-xl p-5 flex flex-col gap-4">
+        <div className="flex items-baseline justify-between">
           <div>
-            <h2 className="text-base font-bold text-white">End-of-Shift Leftover & Waste Log</h2>
-            <p className="text-xs text-slate-400">
-              Syncs directly to Manager Procurement List · Today's Loss:{' '}
-              <span className="text-[#FF9500] font-bold">{cur}{totalLoss.toFixed(2)}</span>
-            </p>
+            <h2 className="text-lg font-bold text-[#EFE9DE]">Shift leftovers & waste</h2>
+            <p className="text-xs text-[#AAA398] mt-0.5">Syncs into tomorrow's supplier delivery order</p>
           </div>
+          <span className="font-display text-2xl tabular text-[#FF9500]">
+            -{cur}{totalLoss.toFixed(2)}
+          </span>
         </div>
 
-        <form onSubmit={submitLeftover} className="bg-[#0F172A] border border-slate-700 rounded-lg p-4 grid grid-cols-2 gap-3">
+        <form onSubmit={submitLeftover} className="bg-[#262421] border border-[#EFE9DE]/10 rounded-xl p-4 grid grid-cols-2 gap-3">
           <div className="col-span-2">
-            <label className="block text-xs font-semibold text-slate-400 mb-1">Dish or Ingredient Name *</label>
+            <label className="block text-xs font-semibold text-[#AAA398] mb-1">Dish or ingredient</label>
             <input
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-[#1E293B] border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#007AFF]"
-              placeholder="e.g. Butter Chicken Batch / Tomatoes"
+              className="w-full h-9 bg-[#161513] border border-[#EFE9DE]/15 rounded-lg px-3 text-sm font-medium text-[#EFE9DE] focus:outline-none focus:border-[#007AFF]"
+              placeholder="Butter chicken batch"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1">Quantity</label>
+            <label className="block text-xs font-semibold text-[#AAA398] mb-1">Quantity</label>
             <input
               type="number"
               min={0.5}
               step={0.5}
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
-              className="w-full bg-[#1E293B] border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
+              className="w-full h-9 bg-[#161513] border border-[#EFE9DE]/15 rounded-lg px-3 text-sm font-mono tabular text-[#EFE9DE]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1">Unit</label>
+            <label className="block text-xs font-semibold text-[#AAA398] mb-1">Unit</label>
             <input
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="w-full bg-[#1E293B] border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
+              className="w-full h-9 bg-[#161513] border border-[#EFE9DE]/15 rounded-lg px-3 text-sm text-[#EFE9DE]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1">Reason</label>
+            <label className="block text-xs font-semibold text-[#AAA398] mb-1">Reason</label>
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value as LeftoverEntry['reason'])}
-              className="w-full bg-[#1E293B] border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
+              className="w-full h-9 bg-[#161513] border border-[#EFE9DE]/15 rounded-lg px-3 text-sm text-[#EFE9DE]"
             >
               {REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1">Est. Value Loss ({cur})</label>
+            <label className="block text-xs font-semibold text-[#AAA398] mb-1">Estimated loss ({cur})</label>
             <input
               type="number"
               min={0}
               value={estimatedLoss}
               onChange={(e) => setEstimatedLoss(Number(e.target.value))}
-              className="w-full bg-[#1E293B] border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
+              className="w-full h-9 bg-[#161513] border border-[#EFE9DE]/15 rounded-lg px-3 text-sm font-mono tabular text-[#EFE9DE]"
             />
           </div>
           <button
             type="submit"
-            className="col-span-2 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#FF9500] text-white text-sm font-bold hover:bg-[#E08500]"
+            className="col-span-2 h-9 flex items-center justify-center gap-2 rounded-lg bg-[#FF9500] text-[#12110F] text-sm font-bold hover:bg-[#E08500] transition-colors duration-150"
           >
-            <Plus size={15} /> Log Leftover / Waste
+            <Plus size={16} strokeWidth={2} /> Log leftover
           </button>
         </form>
 
-        <div className="space-y-2 max-h-72 overflow-auto">
+        <div className="divide-y divide-[#EFE9DE]/[0.08] max-h-72 overflow-auto">
           {leftovers.map((l) => (
-            <div
-              key={l.id}
-              className="flex items-center justify-between bg-[#0F172A] border border-slate-700 rounded-lg px-3.5 py-2.5"
-            >
+            <div key={l.id} className="py-3 flex items-center justify-between">
               <div>
-                <p className="text-sm font-semibold text-slate-100">{l.name}</p>
-                <p className="text-xs text-slate-400">
-                  {l.quantity} {l.unit} · <span className="text-[#FF5A52] font-semibold">{l.reason}</span>
+                <p className="text-sm font-bold text-[#EFE9DE]">{l.name}</p>
+                <p className="text-xs font-semibold text-[#FF5A52] font-mono tabular">
+                  {l.quantity} {l.unit} · {l.reason}
                 </p>
               </div>
-              <span className="text-sm font-bold text-[#FF9500]">-{cur}{l.estimatedLoss.toFixed(2)}</span>
+              <span className="text-sm font-mono tabular font-bold text-[#FF9500]">-{cur}{l.estimatedLoss.toFixed(2)}</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Right: Raw Kitchen Stock */}
-      <div className="bg-[#1E293B] border border-slate-700 rounded-xl p-5 flex flex-col gap-3">
+      <div className="bg-[#1C1A18] border border-[#EFE9DE]/10 rounded-xl p-5 flex flex-col gap-4">
         <div>
-          <h2 className="text-base font-bold text-white">Live Kitchen Raw Ingredient Stock</h2>
-          <p className="text-xs text-slate-400">Auto-decrements on every order · Low stock flags Manager Phone</p>
+          <h2 className="text-lg font-bold text-[#EFE9DE]">Raw ingredient stock</h2>
+          <p className="text-xs text-[#AAA398] mt-0.5">Auto-deducted as kitchen orders come in</p>
         </div>
 
         <div className="space-y-2.5 overflow-auto">
@@ -139,31 +134,34 @@ export default function LeftoverPanel() {
               <div
                 key={item.id}
                 className={`p-3 rounded-lg border flex items-center justify-between ${
-                  isLow ? 'bg-[#FF5A52]/10 border-[#FF5A52]/50' : 'bg-[#0F172A] border-slate-700'
+                  isLow ? 'bg-[#FF5A52]/12 border-[#FF5A52]/50' : 'bg-[#262421] border-[#EFE9DE]/[0.08]'
                 }`}
               >
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    {isLow && <AlertTriangle size={13} className="text-[#FF5A52]" />}
-                    <span className="text-sm font-bold text-white">{item.name}</span>
+                  <div className="flex items-center gap-2">
+                    {isLow && <AlertTriangle size={15} strokeWidth={2} className="text-[#FF5A52]" />}
+                    <span className="text-sm font-bold text-[#EFE9DE]">{item.name}</span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Current: <span className={isLow ? 'text-[#FF5A52] font-bold' : 'text-[#34C759] font-bold'}>{item.currentStock} {item.unit}</span> · Min: {item.minReorderPoint} {item.unit}
+                  <p className="text-xs font-mono tabular mt-0.5">
+                    <span className={isLow ? 'text-[#FF5A52] font-bold' : 'text-[#34C759] font-bold'}>
+                      {item.currentStock} {item.unit}
+                    </span>
+                    <span className="text-[#AAA398]"> · min {item.minReorderPoint} {item.unit}</span>
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => adjustInventory(item.id, -0.5)}
-                    className="px-2.5 py-1 rounded bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600"
+                    className="h-8 px-2.5 rounded-lg bg-[#161513] border border-[#EFE9DE]/15 text-[#EFE9DE] text-xs font-mono font-bold"
                   >
                     -0.5
                   </button>
                   <button
                     onClick={() => adjustInventory(item.id, 1)}
-                    className="px-2.5 py-1 rounded bg-[#34C759] text-white text-xs font-bold hover:bg-[#2DB04C]"
+                    className="h-8 px-2.5 rounded-lg bg-[#34C759] text-[#0B2412] text-xs font-mono font-bold"
                   >
-                    +1 {item.unit}
+                    +1
                   </button>
                 </div>
               </div>

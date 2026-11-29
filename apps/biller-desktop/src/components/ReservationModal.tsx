@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { X, Users, Merge, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { X, Users, Merge, Check, AlertTriangle } from 'lucide-react';
 import { useRestoClientStore } from '@shared/createRestoClientStore';
 import type { RestaurantTable } from '@shared/types';
 
 interface Props {
-  initialTable: RestaurantTable | null; // null when triggered via Phone Call Booking button
+  initialTable: RestaurantTable | null;
   onClose: () => void;
 }
 
@@ -24,7 +24,6 @@ export default function ReservationModal({ initialTable, onClose }: Props) {
   const [time, setTime] = useState('19:30');
   const [notes, setNotes] = useState('');
 
-  // CRM auto-lookup as biller types phone or guest name
   const matchedGuest = useMemo(() => {
     const qName = guestName.trim().toLowerCase();
     const qPhone = phone.replace(/\s+/g, '');
@@ -36,13 +35,11 @@ export default function ReservationModal({ initialTable, onClose }: Props) {
     ) || null;
   }, [guestName, phone, crmProfiles]);
 
-  // Tables that fit partySize directly
   const exactFitTables = useMemo(
     () => availableTables.filter((t) => t.capacity >= partySize),
     [availableTables, partySize]
   );
 
-  // If no single table fits (e.g. 10 people and only 4- and 6-seaters available), compute suggested merge pair
   const mergeSuggestion = useMemo(() => {
     if (exactFitTables.length > 0 || availableTables.length < 2) return null;
     const sorted = [...availableTables].sort((a, b) => b.capacity - a.capacity);
@@ -81,58 +78,54 @@ export default function ReservationModal({ initialTable, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl border border-slate-200 shadow-lg w-full max-w-lg p-6">
-        <div className="flex items-start justify-between mb-4">
+    <div className="fixed inset-0 bg-[#1F1B16]/40 flex items-center justify-center z-50 p-4">
+      <div className="bg-[#FDFBF7] rounded-2xl border border-[#1F1B16]/[0.08] shadow-[0_8px_24px_rgba(31,27,22,0.10)] w-full max-w-lg p-6">
+        <div className="flex items-start justify-between mb-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Phone Call Seat Booking & Reservation</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Smart capacity matcher + CRM recognition + reservation notes
-            </p>
+            <h2 className="text-lg font-medium text-[#1F1B16]">Phone reservation</h2>
+            <p className="text-xs text-[#7B7266] mt-0.5">Match table capacity and attach guest preferences</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded hover:bg-slate-100 text-slate-500">
-            <X size={16} />
+          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#7B7266] hover:bg-[#EFE9DF]">
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Guest Name & Phone */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Caller / Guest Name *</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Guest name</label>
               <input
                 required
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#007AFF]"
-                placeholder="Mr. David Chen"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm focus:outline-none focus:border-[#007AFF]"
+                placeholder="David Chen"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Phone Number *</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Phone number</label>
               <input
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#007AFF]"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm font-mono focus:outline-none focus:border-[#007AFF]"
                 placeholder="+91 98765 43210"
               />
             </div>
           </div>
 
-          {/* CRM Recognition Banner */}
           {matchedGuest && (
-            <div className="p-3 rounded-lg bg-[#AF52DE]/10 border border-[#AF52DE]/30 text-xs flex items-start justify-between gap-2">
+            <div className="p-3 rounded-xl bg-white border border-[#AF52DE]/30 text-xs flex items-start justify-between gap-3">
               <div>
-                <p className="font-bold text-[#AF52DE]">
-                  CRM Match: {matchedGuest.name} ({matchedGuest.tier} · {matchedGuest.totalVisits} visits)
+                <p className="font-medium text-[#1F1B16]">
+                  Returning guest: {matchedGuest.name} ({matchedGuest.tier}, {matchedGuest.totalVisits} visits)
                 </p>
                 {matchedGuest.preferences.length > 0 && (
-                  <p className="text-slate-700 mt-0.5">Prefs: {matchedGuest.preferences.join(', ')}</p>
+                  <p className="text-[#5E554A] mt-0.5">Preferences: {matchedGuest.preferences.join(', ')}</p>
                 )}
                 {matchedGuest.allergies.length > 0 && (
-                  <p className="text-[#FF5A52] font-bold mt-0.5 flex items-center gap-1">
-                    <AlertTriangle size={12} /> Allergies: {matchedGuest.allergies.join(', ')}
+                  <p className="text-[#FF5A52] mt-0.5 flex items-center gap-1">
+                    <AlertTriangle size={14} strokeWidth={1.5} /> Allergies: {matchedGuest.allergies.join(', ')}
                   </p>
                 )}
               </div>
@@ -142,17 +135,16 @@ export default function ReservationModal({ initialTable, onClose }: Props) {
                   setGuestName(matchedGuest.name);
                   setPhone(matchedGuest.phone);
                 }}
-                className="px-2 py-1 rounded bg-[#AF52DE] text-white font-semibold shrink-0"
+                className="h-7 px-2.5 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium shrink-0"
               >
-                Use Profile
+                Use profile
               </button>
             </div>
           )}
 
-          {/* Party Size, Date, Time */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Seats Needed *</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Seats needed</label>
               <input
                 required
                 type="number"
@@ -160,112 +152,109 @@ export default function ReservationModal({ initialTable, onClose }: Props) {
                 max={30}
                 value={partySize}
                 onChange={(e) => setPartySize(Number(e.target.value))}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-[#007AFF]"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm font-mono tabular focus:outline-none focus:border-[#007AFF]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Date</label>
               <input
                 required
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#007AFF]"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm font-mono focus:outline-none focus:border-[#007AFF]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Time *</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Time</label>
               <input
                 required
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#007AFF]"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm font-mono focus:outline-none focus:border-[#007AFF]"
               />
             </div>
           </div>
 
-          {/* Seat Matcher */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Select Matching Table ({exactFitTables.length} available for {partySize} guests)
+            <label className="block text-xs text-[#5E554A] mb-2">
+              Matching table ({exactFitTables.length} available for {partySize} guests)
             </label>
 
             {exactFitTables.length > 0 ? (
               <div className="grid grid-cols-3 gap-2 max-h-32 overflow-auto">
-                {exactFitTables.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setSelectedTableId(t.id)}
-                    className={`p-2 rounded-lg border text-left text-xs transition-colors ${
-                      (selectedTableId || exactFitTables[0]?.id) === t.id
-                        ? 'border-[#AF52DE] bg-[#AF52DE]/10 text-[#AF52DE] font-bold'
-                        : 'border-slate-200 text-slate-700 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span>{t.number}</span>
-                      {(selectedTableId || exactFitTables[0]?.id) === t.id && <CheckCircle2 size={12} />}
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-normal flex items-center gap-1 mt-0.5">
-                      <Users size={10} /> {t.capacity} seats · {t.zone}
-                    </p>
-                  </button>
-                ))}
+                {exactFitTables.map((t) => {
+                  const sel = (selectedTableId || exactFitTables[0]?.id) === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setSelectedTableId(t.id)}
+                      className={`p-2.5 rounded-lg border text-left text-xs transition-colors duration-150 ${
+                        sel
+                          ? 'border-[#007AFF] bg-white text-[#1F1B16] font-medium'
+                          : 'border-[#1F1B16]/10 bg-white text-[#5E554A] hover:border-[#1F1B16]/25'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span>{t.number}</span>
+                        {sel && <Check size={14} strokeWidth={1.5} className="text-[#007AFF]" />}
+                      </div>
+                      <p className="text-[11px] font-mono text-[#7B7266] flex items-center gap-1 mt-0.5">
+                        <Users size={12} strokeWidth={1.5} /> {t.capacity}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
             ) : mergeSuggestion ? (
-              <div className="p-3 rounded-lg bg-[#FF9500]/10 border border-[#FF9500]/40 flex items-center justify-between gap-3">
+              <div className="p-3 rounded-xl bg-white border border-[#FF9500]/40 flex items-center justify-between gap-3">
                 <div className="text-xs">
-                  <p className="font-bold text-[#9A5B00]">No single {partySize}-seat table free</p>
-                  <p className="text-slate-700 mt-0.5">
-                    Auto-merge{' '}
-                    <span className="font-semibold">
-                      {mergeSuggestion.tables.map((t) => t.number).join(' + ')}
-                    </span>{' '}
-                    for {mergeSuggestion.totalCap} seats
+                  <p className="font-medium text-[#1F1B16]">No single {partySize}-seat table open</p>
+                  <p className="text-[#5E554A] mt-0.5">
+                    Combine {mergeSuggestion.tables.map((t) => t.number).join(' + ')} ({mergeSuggestion.totalCap} seats)
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleMergeAndSelect}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FF9500] text-white text-xs font-semibold shrink-0"
+                  className="h-8 px-3 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
                 >
-                  <Merge size={12} /> Merge Now
+                  <Merge size={14} strokeWidth={1.5} /> Combine
                 </button>
               </div>
             ) : (
-              <p className="text-xs text-[#FF5A52] bg-[#FF5A52]/10 rounded-lg p-2.5">
-                No available table capacity for {partySize} guests right now.
+              <p className="text-xs text-[#FF5A52] bg-white border border-[#FF5A52]/30 rounded-lg p-3">
+                No table capacity available for {partySize} guests
               </p>
             )}
           </div>
 
-          {/* Booking Comments */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Booking & Extra Comments</label>
+            <label className="block text-xs text-[#5E554A] mb-1">Booking notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#007AFF] resize-none h-20"
-              placeholder="e.g. This has been booked for birthday, bringing outside cake, needs 1 baby high-chair..."
+              className="w-full bg-white border border-[#1F1B16]/12 rounded-lg p-3 text-sm focus:outline-none focus:border-[#007AFF] resize-none h-20"
+              placeholder="Birthday cake in fridge, high chair needed"
             />
           </div>
 
-          <div className="flex gap-2 pt-1">
+          <div className="flex gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50"
+              className="flex-1 h-9 border border-[#1F1B16]/12 bg-white rounded-lg text-sm font-medium text-[#5E554A] hover:text-[#1F1B16]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!selectedTableId && exactFitTables.length === 0}
-              className="flex-1 py-2 rounded-lg bg-[#AF52DE] text-white text-sm font-semibold hover:bg-[#9940C7] disabled:opacity-40"
+              className="flex-1 h-9 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-sm font-medium hover:bg-[#332D25] disabled:opacity-40"
             >
-              Confirm Booking
+              Confirm booking
             </button>
           </div>
         </form>

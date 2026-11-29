@@ -1,13 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Tv2, Volume2, VolumeX, Maximize, Ban, ClipboardList, Flame } from 'lucide-react';
+import { Volume2, VolumeX, Maximize, Ban, ClipboardList, Flame } from 'lucide-react';
 import { useRestoClientStore } from '@shared/createRestoClientStore';
-import { ConnectionPill } from '@shared/ConnectionPill';
 import { playOrderChime } from '@shared/sound';
 import TicketBoard from './components/TicketBoard';
 import Stock86Panel from './components/Stock86Panel';
 import LeftoverPanel from './components/LeftoverPanel';
 
-type KTab = 'tickets' | 'stock86' | 'leftovers';
+type KTab = 'tickets' | 'stock' | 'leftovers';
+
+const STATION_COLOR: Record<string, string> = {
+  Grill:  '#FF5A52',
+  Saute:  '#FF9500',
+  Fry:    '#FFCC00',
+  Bar:    '#30B0C7',
+  Pastry: '#AF52DE',
+};
 
 export default function App() {
   const { snapshot, loading, initConnection } = useRestoClientStore();
@@ -34,42 +41,47 @@ export default function App() {
   const outOfStockCount = (snapshot?.menuItems ?? []).filter((m) => !m.isAvailable).length;
 
   return (
-    <div className="h-screen flex flex-col bg-[#0F172A] text-slate-100 overflow-hidden">
-      {/* Matte Dark TV Header */}
-      <header className="bg-[#1E293B] border-b border-slate-700 px-5 h-16 flex items-center justify-between gap-4 shrink-0">
+    <div className="h-screen flex flex-col bg-[#161513] text-[#EFE9DE] overflow-hidden">
+      {/* Header */}
+      <header className="bg-[#12110F] border-b border-[#EFE9DE]/10 px-6 h-16 flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#FF9500] text-white flex items-center justify-center">
-            <Tv2 size={18} />
+          <div className="w-8 h-8 rounded-lg bg-[#FF9500] text-[#12110F] flex items-center justify-center font-display text-xl leading-none">
+            R
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold text-slate-100 tracking-tight">
+              <h1 className="text-base font-bold text-[#EFE9DE]">
                 {venue?.restaurantName || 'RestoMe'}
               </h1>
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300">
-                Kitchen TV · KDS
+              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#262421] text-[#FF9500]">
+                Kitchen TV
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              {openOrders.length} active ticket(s) · {activeChefs.length} chef(s) on line
+            <p className="text-xs font-mono tabular text-[#AAA398]">
+              {openOrders.length} active · {activeChefs.length} chefs on line
             </p>
           </div>
         </div>
 
-        {/* Live Chef Station Load Bar */}
+        {/* Color-Coded Chef Station Workload */}
         <div className="hidden xl:flex items-center gap-2">
           {activeChefs.map((c) => {
             const count = c.activeTickets || 0;
-            const dotColor = count === 0 ? 'bg-[#34C759]' : count < 3 ? 'bg-[#FF9500]' : 'bg-[#FF5A52]';
+            const stColor = STATION_COLOR[c.station || 'Grill'] || '#007AFF';
             return (
               <div
                 key={c.id}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0F172A] border border-slate-700 text-xs"
+                className="h-9 flex items-center gap-2 px-3 rounded-lg bg-[#1C1A18] border border-[#EFE9DE]/10 text-xs"
               >
-                <span className={`w-2 h-2 rounded-full ${dotColor}`} />
-                <span className="font-semibold text-slate-200">{c.name}</span>
-                <span className="text-slate-400">({c.station})</span>
-                <span className="font-bold text-slate-100">{count}</span>
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: stColor }} />
+                <span className="font-semibold text-[#EFE9DE]">{c.name.replace('Chef ', '')}</span>
+                <span className="font-semibold" style={{ color: stColor }}>{c.station}</span>
+                <span
+                  className="px-1.5 py-0.5 rounded font-mono tabular font-semibold text-[#12110F]"
+                  style={{ backgroundColor: count === 0 ? '#34C759' : count < 3 ? '#FFCC00' : '#FF5A52' }}
+                >
+                  {count}
+                </span>
               </div>
             );
           })}
@@ -77,75 +89,72 @@ export default function App() {
 
         {/* Navigation & TV Controls */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 bg-[#0F172A] p-1 rounded-lg border border-slate-700">
-            <button
-              onClick={() => setTab('tickets')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                tab === 'tickets' ? 'bg-[#007AFF] text-white' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Flame size={14} /> Kitchen Orders
-            </button>
-            <button
-              onClick={() => setTab('stock86')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                tab === 'stock86' ? 'bg-[#007AFF] text-white' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Ban size={14} /> Out of Stock
-              {outOfStockCount > 0 && (
-                <span className="px-1.5 rounded-full text-[10px] bg-[#FF5A52] text-white font-bold">
-                  {outOfStockCount}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => setTab('leftovers')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                tab === 'leftovers' ? 'bg-[#007AFF] text-white' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <ClipboardList size={14} /> Leftovers & Stock
-            </button>
-          </div>
+          <nav className="flex items-center gap-1 bg-[#1C1A18] p-1 rounded-lg border border-[#EFE9DE]/10">
+            {([
+              { id: 'tickets',   label: 'Kitchen orders',    Icon: Flame },
+              { id: 'stock',     label: 'Out of stock',      Icon: Ban, count: outOfStockCount },
+              { id: 'leftovers', label: 'Leftovers & stock', Icon: ClipboardList },
+            ] as const).map(({ id, label, Icon, ...rest }) => {
+              const active = tab === id;
+              const count = 'count' in rest ? rest.count : undefined;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setTab(id)}
+                  className={`h-8 flex items-center gap-2 px-3 rounded-md text-xs font-semibold transition-colors duration-150 ${
+                    active
+                      ? 'bg-[#007AFF] text-white'
+                      : 'text-[#AAA398] hover:text-[#EFE9DE]'
+                  }`}
+                >
+                  <Icon size={16} strokeWidth={1.75} />
+                  <span>{label}</span>
+                  {count !== undefined && count > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full font-mono tabular text-[11px] bg-[#FF5A52] text-white">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
           <button
             onClick={() => setMuted(!muted)}
-            className={`p-2 rounded-lg border text-xs ${
+            className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-colors duration-150 ${
               muted
-                ? 'bg-[#FF5A52]/10 border-[#FF5A52]/40 text-[#FF5A52]'
-                : 'bg-[#0F172A] border-slate-700 text-slate-300 hover:border-slate-500'
+                ? 'bg-[#FF5A52]/20 border-[#FF5A52] text-[#FF5A52]'
+                : 'bg-[#1C1A18] border-[#EFE9DE]/10 text-[#EFE9DE]'
             }`}
-            title={muted ? 'Unmute Kitchen Chime' : 'Mute Kitchen Chime'}
+            title={muted ? 'Unmute chime' : 'Mute chime'}
           >
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            {muted ? <VolumeX size={16} strokeWidth={1.75} /> : <Volume2 size={16} strokeWidth={1.75} />}
           </button>
 
           <button
             onClick={toggleFullscreen}
-            className="p-2 rounded-lg border bg-[#0F172A] border-slate-700 text-slate-300 hover:border-slate-500"
-            title="Toggle TV Fullscreen"
+            className="h-8 w-8 rounded-lg border bg-[#1C1A18] border-[#EFE9DE]/10 text-[#EFE9DE] flex items-center justify-center"
+            title="Fullscreen"
           >
-            <Maximize size={16} />
+            <Maximize size={16} strokeWidth={1.75} />
           </button>
-
-          <ConnectionPill role="kitchen-tv" dark />
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-auto p-5">
-        {loading && !snapshot ? (
-          <div className="h-full flex items-center justify-center text-slate-400 text-sm">
-            Connecting to RestoMe Kitchen Feed...
-          </div>
-        ) : (
-          <>
-            {tab === 'tickets' && <TicketBoard />}
-            {tab === 'stock86' && <Stock86Panel />}
-            {tab === 'leftovers' && <LeftoverPanel />}
-          </>
-        )}
+      <main className="flex-1 overflow-auto p-6">
+        <div className="max-w-[1600px] mx-auto">
+          {loading && !snapshot ? (
+            <div className="h-64 flex items-center justify-center text-[#AAA398] text-sm font-semibold">
+              Connecting to kitchen feed
+            </div>
+          ) : (
+            <>
+              {tab === 'tickets' && <TicketBoard />}
+              {tab === 'stock' && <Stock86Panel />}
+              {tab === 'leftovers' && <LeftoverPanel />}
+            </>
+          )}
+        </div>
       </main>
     </div>
   );

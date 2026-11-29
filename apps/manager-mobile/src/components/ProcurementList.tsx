@@ -19,20 +19,20 @@ export default function ProcurementList() {
 
   function buildSupplierText() {
     return [
-      `SUPPLIER DELIVERY ORDER — ${venue?.restaurantName || 'RestoMe'}`,
+      `Supplier Order — ${venue?.restaurantName || 'RestoMe'}`,
       `Date: ${new Date().toLocaleDateString()}`,
       `----------------------------------------`,
       ...lowItems.map((i) => {
         const needed = +(Math.max(1, i.minReorderPoint * 2 - i.currentStock)).toFixed(1);
-        return `• ${i.name}: ${needed} ${i.unit} (Est: ${cur}${(needed * i.costPerUnit).toFixed(2)})`;
+        return `- ${i.name}: ${needed} ${i.unit} (${cur}${(needed * i.costPerUnit).toFixed(2)})`;
       }),
       `----------------------------------------`,
-      `Total Est. Delivery Cost: ${cur}${totalEstCost.toFixed(2)}`,
-      leftovers.length > 0 ? `\nKitchen Waste Note: ${leftovers.length} leftover entry(s) logged today.` : '',
+      `Estimated total: ${cur}${totalEstCost.toFixed(2)}`,
+      leftovers.length > 0 ? `\nLeftover log entries today: ${leftovers.length}` : '',
     ].join('\n');
   }
 
-  function copyWhatsApp() {
+  function copyText() {
     navigator.clipboard.writeText(buildSupplierText());
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -52,49 +52,54 @@ export default function ProcurementList() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">Next-Day Delivery Needed</h2>
-          <p className="text-xs text-slate-500">Auto-calculated from kitchen stock & leftovers</p>
+          <h2 className="text-base font-medium text-[#1F1B16]">Tomorrow's delivery</h2>
+          <p className="text-xs text-[#7B7266]">Compiled from low kitchen stock</p>
         </div>
         <div className="flex gap-1.5">
           <button
-            onClick={copyWhatsApp}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+            onClick={copyText}
+            className="h-8 flex items-center gap-1.5 px-3 rounded-lg border border-[#1F1B16]/12 bg-white text-xs font-medium text-[#1F1B16]"
           >
-            {copied ? <Check size={12} className="text-[#34C759]" /> : <Copy size={12} />}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? <Check size={14} strokeWidth={1.5} className="text-[#16A34A]" /> : <Copy size={14} strokeWidth={1.5} />}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <button
             onClick={downloadTxt}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-semibold"
+            className="h-8 flex items-center gap-1.5 px-3 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium"
           >
-            <Download size={12} /> Export
+            <Download size={14} strokeWidth={1.5} />
+            <span>Export</span>
           </button>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-4 py-2.5 bg-[#FF5A52]/10 border-b border-[#FF5A52]/20 flex items-center justify-between">
-          <span className="text-xs font-bold text-[#FF5A52]">Delivery Requisition ({lowItems.length} items)</span>
-          <span className="text-xs font-bold text-slate-800">Est: {cur}{totalEstCost.toFixed(2)}</span>
+      <div className="bg-white border border-[#1F1B16]/[0.08] rounded-xl overflow-hidden">
+        <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#1F1B16]/[0.08] flex items-center justify-between text-xs">
+          <span className="font-medium text-[#5E554A]">{lowItems.length} items to order</span>
+          <span className="font-mono tabular font-medium text-[#1F1B16]">Est. {cur}{totalEstCost.toFixed(2)}</span>
         </div>
 
         {lowItems.length === 0 ? (
-          <p className="p-4 text-xs text-slate-400">No items require delivery tomorrow.</p>
+          <p className="p-4 text-xs text-[#7B7266]">No deliveries needed tomorrow</p>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#1F1B16]/[0.06]">
             {lowItems.map((item) => {
               const needed = +(Math.max(1, item.minReorderPoint * 2 - item.currentStock)).toFixed(1);
               return (
                 <div key={item.id} className="px-4 py-3 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{item.name}</p>
-                    <p className="text-[11px] text-slate-400">
-                      On hand: {item.currentStock} {item.unit} (Min: {item.minReorderPoint})
+                    <p className="text-sm font-medium text-[#1F1B16]">{item.name}</p>
+                    <p className="text-xs text-[#7B7266] font-mono tabular">
+                      {item.currentStock} {item.unit} left (min {item.minReorderPoint})
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs font-bold text-[#FF5A52]">Order {needed} {item.unit}</p>
-                    <p className="text-[11px] text-slate-400">~{cur}{(needed * item.costPerUnit).toFixed(2)}</p>
+                    <p className="text-xs font-mono tabular font-medium text-[#FF5A52]">
+                      Order {needed} {item.unit}
+                    </p>
+                    <p className="text-xs font-mono tabular text-[#7B7266]">
+                      {cur}{(needed * item.costPerUnit).toFixed(2)}
+                    </p>
                   </div>
                 </div>
               );

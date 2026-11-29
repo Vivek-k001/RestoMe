@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2, Check, ShieldCheck, CreditCard, ChefHat, Utensils, type LucideIcon } from 'lucide-react';
 import { useRestoClientStore } from '@shared/createRestoClientStore';
-import type { KitchenStation, MenuCategory, TableZone } from '@shared/types';
+import type { KitchenStation, MenuCategory, StaffRole, TableZone } from '@shared/types';
+
+const ROLE_TAG: Record<StaffRole, { Icon: LucideIcon; cls: string }> = {
+  Manager: { Icon: ShieldCheck, cls: 'bg-[#AF52DE]/12 text-[#8635B2] border-[#AF52DE]/25' },
+  Cashier: { Icon: CreditCard,  cls: 'bg-[#34C759]/12 text-[#1D7E36] border-[#34C759]/25' },
+  Chef:    { Icon: ChefHat,     cls: 'bg-[#FF9500]/12 text-[#B86A00] border-[#FF9500]/25' },
+  Waiter:  { Icon: Utensils,    cls: 'bg-[#007AFF]/12 text-[#005FCC] border-[#007AFF]/25' },
+};
 
 export default function ManagementHub() {
   const { snapshot, updateVenue, saveMenuItem, deleteMenuItem, saveTable, deleteTable } = useRestoClientStore();
@@ -15,16 +22,14 @@ export default function ManagementHub() {
   const [currency, setCurrency] = useState(venue?.currencySymbol || '$');
   const [savedNotice, setSavedNotice] = useState(false);
 
-  // Add Menu Dish
   const [dishName, setDishName] = useState('');
   const [dishPrice, setDishPrice] = useState(12);
   const [dishCat, setDishCat] = useState<MenuCategory>('Mains');
   const [dishStation, setDishStation] = useState<KitchenStation>('Saute');
 
-  // Add Table
   const [tblName, setTblName] = useState('');
   const [tblCap, setTblCap] = useState(4);
-  const [tblZone, setTblZone] = useState<TableZone>('Main Dining');
+  const [tblZone] = useState<TableZone>('Main Dining');
 
   async function saveVenue(e: React.FormEvent) {
     e.preventDefault();
@@ -55,13 +60,13 @@ export default function ManagementHub() {
 
   return (
     <div className="space-y-4">
-      {/* Rename Shop / Currency */}
-      <form onSubmit={saveVenue} className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+      {/* Rename Venue */}
+      <form onSubmit={saveVenue} className="bg-white border border-[#1F1B16]/[0.08] rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Venue Identity & Currency</h3>
+          <h3 className="text-sm font-medium text-[#1F1B16]">Venue identity</h3>
           {savedNotice && (
-            <span className="text-[11px] font-bold text-[#34C759] flex items-center gap-1">
-              <CheckCircle2 size={12} /> Synced!
+            <span className="text-xs font-medium text-[#16A34A] inline-flex items-center gap-1">
+              <Check size={14} strokeWidth={1.5} /> Saved
             </span>
           )}
         </div>
@@ -69,13 +74,13 @@ export default function ManagementHub() {
           <input
             value={shopName}
             onChange={(e) => setShopName(e.target.value)}
-            placeholder="Restaurant / Hotel Name"
-            className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-xs font-semibold"
+            placeholder="Restaurant or hotel name"
+            className="flex-1 h-9 border border-[#1F1B16]/12 rounded-lg px-3 text-xs font-medium"
           />
           <select
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
-            className="border border-slate-200 rounded-lg px-2 py-2 text-xs font-semibold"
+            className="h-9 border border-[#1F1B16]/12 rounded-lg px-2 text-xs font-mono"
           >
             <option value="$">$</option>
             <option value="₹">₹</option>
@@ -83,54 +88,69 @@ export default function ManagementHub() {
             <option value="£">£</option>
           </select>
         </div>
-        <button type="submit" className="w-full py-2 rounded-lg bg-[#007AFF] text-white text-xs font-bold">
-          Update Venue Across All Apps
+        <button type="submit" className="w-full h-9 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium">
+          Update across all screens
         </button>
       </form>
 
       {/* Staff Shifts */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-          Staff Shift Status ({staff.filter((s) => s.isActive).length}/{staff.length} On Duty)
-        </h3>
-        <div className="space-y-2">
-          {staff.map((m) => (
-            <div key={m.id} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
-              <div>
-                <p className="font-semibold text-slate-800">{m.name}</p>
-                <p className="text-[11px] text-slate-400">{m.role}{m.station && m.station !== 'None' ? ` · ${m.station}` : ''}</p>
+      <div className="bg-white border border-[#1F1B16]/[0.08] rounded-xl p-4">
+        <div className="flex items-baseline justify-between mb-3">
+          <h3 className="text-sm font-medium text-[#1F1B16]">Staff shifts</h3>
+          <span className="text-xs font-mono tabular text-[#7B7266]">
+            {staff.filter((s) => s.isActive).length}/{staff.length} active
+          </span>
+        </div>
+        <div className="divide-y divide-[#1F1B16]/[0.06]">
+          {staff.map((m) => {
+            const tag = ROLE_TAG[m.role] || ROLE_TAG.Waiter;
+            const RoleIcon = tag.Icon;
+            return (
+              <div key={m.id} className="flex items-center justify-between text-xs py-2.5">
+                <div className="space-y-1">
+                  <p className="font-semibold text-[#1F1B16]">{m.name}</p>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-semibold ${tag.cls}`}>
+                    <RoleIcon size={12} strokeWidth={1.75} />
+                    <span>{m.role}{m.station && m.station !== 'None' ? ` · ${m.station}` : ''}</span>
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E554A]">
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: m.isActive ? '#34C759' : '#7B7266' }}
+                  />
+                  {m.isActive ? 'On duty' : 'Off'}
+                </span>
               </div>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                m.isActive ? 'bg-[#34C759]/15 text-[#238A3D]' : 'bg-slate-100 text-slate-400'
-              }`}>
-                {m.isActive ? 'On Duty' : 'Off'}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      {/* Menu Editor */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Menu Builder ({menuItems.length} dishes)</h3>
+      {/* Menu Builder */}
+      <div className="bg-white border border-[#1F1B16]/[0.08] rounded-xl p-4 space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h3 className="text-sm font-medium text-[#1F1B16]">Menu builder</h3>
+          <span className="text-xs font-mono tabular text-[#7B7266]">{menuItems.length} dishes</span>
+        </div>
         <form onSubmit={addDish} className="grid grid-cols-2 gap-2">
           <input
             value={dishName}
             onChange={(e) => setDishName(e.target.value)}
             placeholder="Dish name"
-            className="col-span-2 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
+            className="col-span-2 h-9 border border-[#1F1B16]/12 rounded-lg px-3 text-xs"
           />
           <input
             type="number"
             step={0.5}
             value={dishPrice}
             onChange={(e) => setDishPrice(Number(e.target.value))}
-            className="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
+            className="h-9 border border-[#1F1B16]/12 rounded-lg px-3 text-xs font-mono tabular"
           />
           <select
             value={dishCat}
             onChange={(e) => setDishCat(e.target.value as MenuCategory)}
-            className="border border-slate-200 rounded-lg px-2 py-1.5 text-xs"
+            className="h-9 border border-[#1F1B16]/12 rounded-lg px-2 text-xs"
           >
             {(['Starters', 'Mains', 'Grill', 'Drinks', 'Desserts'] as MenuCategory[]).map((c) => (
               <option key={c}>{c}</option>
@@ -139,23 +159,25 @@ export default function ManagementHub() {
           <select
             value={dishStation}
             onChange={(e) => setDishStation(e.target.value as KitchenStation)}
-            className="border border-slate-200 rounded-lg px-2 py-1.5 text-xs"
+            className="h-9 border border-[#1F1B16]/12 rounded-lg px-2 text-xs"
           >
             {(['Grill', 'Saute', 'Fry', 'Bar', 'Pastry'] as KitchenStation[]).map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>
-          <button type="submit" className="flex items-center justify-center gap-1 rounded-lg bg-[#34C759] text-white text-xs font-bold">
-            <Plus size={12} /> Add Dish
+          <button type="submit" className="h-9 flex items-center justify-center gap-1 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium">
+            <Plus size={14} strokeWidth={1.5} /> Add dish
           </button>
         </form>
 
-        <div className="max-h-40 overflow-auto divide-y divide-slate-100">
+        <div className="max-h-40 overflow-auto divide-y divide-[#1F1B16]/[0.06]">
           {menuItems.map((m) => (
-            <div key={m.id} className="flex items-center justify-between py-1.5 text-xs">
-              <span className="font-medium text-slate-700">{m.name} ({cur}{m.price.toFixed(2)})</span>
-              <button onClick={() => deleteMenuItem(m.id)} className="text-slate-400 hover:text-[#FF5A52] p-1">
-                <Trash2 size={12} />
+            <div key={m.id} className="flex items-center justify-between py-2 text-xs">
+              <span className="text-[#1F1B16] font-medium">
+                {m.name} <span className="font-mono tabular text-[#7B7266]">{cur}{m.price.toFixed(2)}</span>
+              </span>
+              <button onClick={() => deleteMenuItem(m.id)} className="text-[#7B7266] hover:text-[#FF5A52] p-1">
+                <Trash2 size={14} strokeWidth={1.5} />
               </button>
             </div>
           ))}
@@ -163,33 +185,36 @@ export default function ManagementHub() {
       </div>
 
       {/* Table Editor */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Tables & Rooms ({tables.length})</h3>
-        <form onSubmit={addTable} className="flex gap-1.5">
+      <div className="bg-white border border-[#1F1B16]/[0.08] rounded-xl p-4 space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h3 className="text-sm font-medium text-[#1F1B16]">Tables & rooms</h3>
+          <span className="text-xs font-mono tabular text-[#7B7266]">{tables.length}</span>
+        </div>
+        <form onSubmit={addTable} className="flex gap-2">
           <input
             value={tblName}
             onChange={(e) => setTblName(e.target.value)}
             placeholder="Table 15"
-            className="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
+            className="flex-1 h-9 border border-[#1F1B16]/12 rounded-lg px-3 text-xs"
           />
           <input
             type="number"
             min={1}
             value={tblCap}
             onChange={(e) => setTblCap(Number(e.target.value))}
-            className="w-12 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-center"
+            className="w-14 h-9 border border-[#1F1B16]/12 rounded-lg px-2 text-xs font-mono tabular text-center"
           />
-          <button type="submit" className="px-3 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-bold">
+          <button type="submit" className="h-9 px-3 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium">
             Add
           </button>
         </form>
-        <div className="max-h-36 overflow-auto divide-y divide-slate-100">
+        <div className="max-h-36 overflow-auto divide-y divide-[#1F1B16]/[0.06]">
           {tables.map((t) => (
-            <div key={t.id} className="flex items-center justify-between py-1.5 text-xs">
-              <span className="text-slate-700">{t.number} · {t.capacity}p ({t.zone})</span>
+            <div key={t.id} className="flex items-center justify-between py-2 text-xs">
+              <span className="text-[#1F1B16]">{t.number} · <span className="font-mono tabular text-[#7B7266]">{t.capacity} seats ({t.zone})</span></span>
               {t.status === 'available' && (
-                <button onClick={() => deleteTable(t.id)} className="text-slate-400 hover:text-[#FF5A52] p-1">
-                  <Trash2 size={12} />
+                <button onClick={() => deleteTable(t.id)} className="text-[#7B7266] hover:text-[#FF5A52] p-1">
+                  <Trash2 size={14} strokeWidth={1.5} />
                 </button>
               )}
             </div>

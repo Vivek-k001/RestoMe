@@ -11,33 +11,31 @@ export default function SmartChefRouter({ onClose }: Props) {
   const chefs = (snapshot?.staff ?? []).filter((s) => s.role === 'Chef');
 
   return (
-    <div className="bg-slate-50 border-b border-slate-200 px-4 py-3 shrink-0">
+    <div className="bg-[#FDFBF7] border-b border-[#1F1B16]/[0.08] px-5 py-3 shrink-0">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-          Live Kitchen Chef Load & Availability
-        </span>
-        <button onClick={onClose} className="p-1 rounded hover:bg-slate-200 text-slate-500">
-          <X size={14} />
+        <span className="text-xs font-mono text-[#7B7266]">Kitchen chef workload</span>
+        <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-[#7B7266] hover:bg-[#EFE9DF]">
+          <X size={14} strokeWidth={1.5} />
         </button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
         {chefs.map((c) => {
           const active = c.activeTickets || 0;
-          const badge = !c.isActive
-            ? { label: 'Off Duty', cls: 'bg-slate-100 text-slate-500' }
+          const dotColor = !c.isActive ? '#7B7266' : active === 0 ? '#34C759' : active <= 2 ? '#FF9500' : '#FF5A52';
+          const statusText = !c.isActive
+            ? 'Off duty'
             : active === 0
-              ? { label: 'Ready (Idle)', cls: 'bg-[#34C759]/15 text-[#238A3D]' }
-              : active <= 2
-                ? { label: `Finishing ~${c.estimatedFinishMins}m`, cls: 'bg-[#FF9500]/15 text-[#B86A00]' }
-                : { label: `Busy (${active}q · ~${c.estimatedFinishMins}m)`, cls: 'bg-[#FF5A52]/15 text-[#FF5A52]' };
+              ? 'Ready'
+              : `${active} active · ~${c.estimatedFinishMins}m`;
 
           return (
-            <div key={c.id} className="bg-white border border-slate-200 rounded-lg p-2.5">
-              <p className="text-xs font-bold text-slate-900">{c.name}</p>
-              <p className="text-[11px] text-slate-400">{c.station} Station</p>
-              <span className={`inline-block mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded ${badge.cls}`}>
-                {badge.label}
-              </span>
+            <div key={c.id} className="bg-white border border-[#1F1B16]/[0.08] rounded-lg p-3">
+              <p className="text-xs font-medium text-[#1F1B16]">{c.name}</p>
+              <p className="text-[11px] text-[#7B7266]">{c.station}</p>
+              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-mono tabular text-[#5E554A]">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: dotColor }} />
+                <span>{statusText}</span>
+              </p>
             </div>
           );
         })}

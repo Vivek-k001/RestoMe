@@ -18,7 +18,6 @@ export default function VenueSettingsModal({ onClose }: Props) {
   const [svcRate, setSvcRate] = useState(venue?.serviceChargePercent ?? 5);
   const [footer, setFooter] = useState(venue?.receiptFooter || '');
 
-  // Quick Add Table
   const [newTblName, setNewTblName] = useState('');
   const [newTblZone, setNewTblZone] = useState<TableZone>('Main Dining');
   const [newTblCap, setNewTblCap] = useState(4);
@@ -43,101 +42,100 @@ export default function VenueSettingsModal({ onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl border border-slate-200 shadow-lg w-full max-w-lg p-6 max-h-[90vh] overflow-auto">
-        <div className="flex items-center justify-between mb-4">
+    <div className="fixed inset-0 bg-[#1F1B16]/40 flex items-center justify-center z-50 p-4">
+      <div className="bg-[#FDFBF7] rounded-2xl border border-[#1F1B16]/[0.08] shadow-[0_8px_24px_rgba(31,27,22,0.10)] w-full max-w-lg p-6 max-h-[90vh] overflow-auto">
+        <div className="flex items-start justify-between mb-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Customize Shop & Venue Settings</h2>
-            <p className="text-xs text-slate-500">Renaming updates all Desktop, Kitchen TV, Waiter & Manager screens live.</p>
+            <h2 className="text-lg font-medium text-[#1F1B16]">Venue settings</h2>
+            <p className="text-xs text-[#7B7266] mt-0.5">Updates apply live across all connected screens</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded hover:bg-slate-100 text-slate-500">
-            <X size={16} />
+          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#7B7266] hover:bg-[#EFE9DF]">
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={saveVenue} className="space-y-3">
+        <form onSubmit={saveVenue} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Shop / Restaurant / Hotel Name</label>
+            <label className="block text-xs text-[#5E554A] mb-1">Venue name</label>
             <input
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-[#007AFF]"
+              className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm font-medium focus:outline-none focus:border-[#007AFF]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Tagline / Subtitle</label>
+            <label className="block text-xs text-[#5E554A] mb-1">Tagline</label>
             <input
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#007AFF]"
+              className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm focus:outline-none focus:border-[#007AFF]"
             />
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Currency</label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm"
               >
-                <option value="$">$ (USD)</option>
-                <option value="₹">₹ (INR)</option>
-                <option value="€">€ (EUR)</option>
-                <option value="£">£ (GBP)</option>
+                <option value="$">$ USD</option>
+                <option value="₹">₹ INR</option>
+                <option value="€">€ EUR</option>
+                <option value="£">£ GBP</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Tax (%)</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Tax (%)</label>
               <input
                 type="number"
                 step={0.1}
                 value={taxRate}
                 onChange={(e) => setTaxRate(Number(e.target.value))}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm font-mono tabular"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Service (%)</label>
+              <label className="block text-xs text-[#5E554A] mb-1">Service (%)</label>
               <input
                 type="number"
                 step={0.1}
                 value={svcRate}
                 onChange={(e) => setSvcRate(Number(e.target.value))}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm"
+                className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm font-mono tabular"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Thermal Receipt Footer</label>
+            <label className="block text-xs text-[#5E554A] mb-1">Receipt footer</label>
             <input
               value={footer}
               onChange={(e) => setFooter(e.target.value)}
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm"
+              className="w-full h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm"
             />
           </div>
           <button
             type="submit"
-            className="w-full py-2 rounded-lg bg-[#007AFF] text-white text-sm font-semibold hover:bg-[#0066DD]"
+            className="w-full h-9 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-sm font-medium hover:bg-[#332D25]"
           >
-            Save & Sync Across All Devices
+            Save changes
           </button>
         </form>
 
-        {/* Quick Add Table */}
-        <div className="mt-5 pt-4 border-t border-slate-200">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Add New Table / Room</h3>
+        <div className="mt-6 pt-5 border-t border-[#1F1B16]/[0.08]">
+          <h3 className="text-xs font-mono text-[#7B7266] mb-2">Add table or room</h3>
           <div className="flex gap-2">
             <input
               value={newTblName}
               onChange={(e) => setNewTblName(e.target.value)}
               placeholder="Table 14"
-              className="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-sm"
+              className="flex-1 h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-3 text-sm"
             />
             <select
               value={newTblZone}
               onChange={(e) => setNewTblZone(e.target.value as TableZone)}
-              className="border border-slate-200 rounded-lg px-2 py-1.5 text-xs"
+              className="h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-2 text-xs"
             >
               {(venue?.zones ?? ['Main Dining', 'Outdoor Patio', 'VIP Lounge', 'Hotel Rooms']).map((z) => (
                 <option key={z} value={z}>{z}</option>
@@ -149,14 +147,14 @@ export default function VenueSettingsModal({ onClose }: Props) {
               max={20}
               value={newTblCap}
               onChange={(e) => setNewTblCap(Number(e.target.value))}
-              className="w-16 border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-center"
+              className="w-16 h-9 bg-white border border-[#1F1B16]/12 rounded-lg px-2 text-sm font-mono text-center"
             />
             <button
               type="button"
               onClick={addTable}
-              className="px-3 py-1.5 rounded-lg bg-[#34C759] text-white text-xs font-semibold flex items-center gap-1"
+              className="h-9 px-3 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium inline-flex items-center gap-1"
             >
-              <Plus size={14} /> Add
+              <Plus size={14} strokeWidth={1.5} /> Add
             </button>
           </div>
         </div>

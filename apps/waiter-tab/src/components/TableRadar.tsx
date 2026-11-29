@@ -4,12 +4,12 @@ import { useRestoClientStore } from '@shared/createRestoClientStore';
 import type { RestaurantTable } from '@shared/types';
 import clsx from 'clsx';
 
-const DOT: Record<string, string> = {
-  available: 'bg-[#34C759]',
-  occupied: 'bg-[#007AFF]',
-  billed: 'bg-[#FFCC00]',
-  awaiting_bus: 'bg-[#FF5A52]',
-  reserved: 'bg-[#AF52DE]',
+const STATUS_LABEL: Record<string, { label: string; dot: string }> = {
+  available:    { label: 'Available',      dot: '#34C759' },
+  occupied:     { label: 'Seated',         dot: '#007AFF' },
+  billed:       { label: 'Waiting to pay', dot: '#FFCC00' },
+  awaiting_bus: { label: 'Needs cleaning', dot: '#FF5A52' },
+  reserved:     { label: 'Reserved',       dot: '#AF52DE' },
 };
 
 function elapsedMins(iso?: string): number {
@@ -34,10 +34,7 @@ export default function TableRadar({ waiterId, waiterName, selectedTableId, onSe
   const orders = snapshot?.orders ?? [];
   const visible = tables
     .filter((t) => !tables.some((p) => p.mergedWith?.includes(t.id)))
-    .filter((t) => {
-      if (filterMode === 'mine') return t.assignedWaiterId === waiterId;
-      return true;
-    })
+    .filter((t) => (filterMode === 'mine' ? t.assignedWaiterId === waiterId : true))
     .filter((t) =>
       !query.trim() ||
       t.number.toLowerCase().includes(query.toLowerCase()) ||
@@ -57,45 +54,49 @@ export default function TableRadar({ waiterId, waiterName, selectedTableId, onSe
   }
 
   return (
-    <aside className="w-72 shrink-0 bg-white border-r border-slate-200 flex flex-col">
-      {/* Enter / Type Table Name Filter */}
-      <div className="p-3 border-b border-slate-200 space-y-2">
+    <aside className="w-[272px] shrink-0 bg-[#FDFBF7] border-r border-[#1F1B16]/[0.08] flex flex-col">
+      <div className="p-3 border-b border-[#1F1B16]/[0.08] space-y-2">
         <div className="relative">
-          <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
+          <Search size={14} strokeWidth={1.5} className="absolute left-3 top-2.5 text-[#7B7266]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type table name (e.g. Table 4)..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#007AFF]"
+            placeholder="Search tables"
+            className="w-full h-9 pl-8 pr-3 text-xs bg-white border border-[#1F1B16]/10 rounded-lg focus:outline-none focus:border-[#007AFF]"
           />
         </div>
-        <div className="flex gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
+
+        <div className="grid grid-cols-2 gap-1 bg-[#EFE9DF] p-1 rounded-lg text-xs font-medium">
           <button
             onClick={() => setFilterMode('all')}
-            className={`flex-1 py-1 rounded-md ${filterMode === 'all' ? 'bg-white text-[#007AFF]' : 'text-slate-500'}`}
+            className={`h-7 rounded-md transition-colors duration-150 ${
+              filterMode === 'all' ? 'bg-white text-[#1F1B16]' : 'text-[#5E554A]'
+            }`}
           >
-            All Tables
+            All tables
           </button>
           <button
             onClick={() => setFilterMode('mine')}
-            className={`flex-1 py-1 rounded-md ${filterMode === 'mine' ? 'bg-white text-[#007AFF]' : 'text-slate-500'}`}
+            className={`h-7 rounded-md transition-colors duration-150 ${
+              filterMode === 'mine' ? 'bg-white text-[#1F1B16]' : 'text-[#5E554A]'
+            }`}
           >
-            My Tables
+            My tables
           </button>
         </div>
 
         {transferSourceId && (
-          <div className="p-2 rounded bg-[#30B0C7]/10 border border-[#30B0C7] text-[11px] text-[#17788B] font-semibold flex items-center justify-between">
-            <span>Tap an available table to move</span>
-            <button onClick={() => setTransferSourceId(null)} className="underline">Cancel</button>
+          <div className="p-2.5 rounded-lg bg-[#EFE9DF] border border-[#1F1B16]/15 text-xs text-[#1F1B16] flex items-center justify-between">
+            <span>Tap an available table</span>
+            <button onClick={() => setTransferSourceId(null)} className="underline font-medium">Cancel</button>
           </div>
         )}
       </div>
 
-      {/* Table Cards */}
-      <div className="flex-1 overflow-auto p-2.5 space-y-2">
+      <div className="flex-1 overflow-auto p-3 space-y-2">
         {visible.map((tbl) => {
           const isSel = selectedTableId === tbl.id;
+          const st = STATUS_LABEL[tbl.status] || { label: tbl.status, dot: '#7B7266' };
           const activeOrder = orders.find((o) => o.tableId === tbl.id && o.payment?.status !== 'paid');
           const readyItems = activeOrder?.items.filter((i) => i.status === 'ready').length ?? 0;
           const isMine = tbl.assignedWaiterId === waiterId;
@@ -106,76 +107,77 @@ export default function TableRadar({ waiterId, waiterName, selectedTableId, onSe
               key={tbl.id}
               onClick={() => handleCardTap(tbl)}
               className={clsx(
-                'p-3 rounded-xl border cursor-pointer transition-colors',
-                isSel ? 'border-[#007AFF] bg-[#007AFF]/5' : 'border-slate-200 bg-white hover:border-slate-300',
-                isTransferTarget && 'ring-2 ring-[#30B0C7]'
+                'p-3 rounded-xl border cursor-pointer transition-colors duration-150',
+                isSel
+                  ? 'border-[#007AFF] bg-white shadow-[0_1px_2px_rgba(31,27,22,0.05)]'
+                  : 'border-[#1F1B16]/[0.08] bg-white hover:border-[#1F1B16]/20',
+                isTransferTarget && 'ring-1 ring-[#30B0C7] border-[#30B0C7]'
               )}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span className={`w-2.5 h-2.5 rounded-full ${DOT[tbl.status]}`} />
-                  <span className="text-sm font-bold text-slate-900">{tbl.number}</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: st.dot }} />
+                  <span className="text-sm font-medium text-[#1F1B16]">{tbl.number}</span>
                 </div>
-                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                  {tbl.capacity}p · {tbl.status === 'awaiting_bus' ? 'Needs Cleaning' : tbl.status === 'billed' ? 'Waiting to Pay' : tbl.status === 'occupied' ? 'Seated' : tbl.status}
+                <span className="text-xs font-mono tabular text-[#7B7266]">
+                  {tbl.capacity}p · {st.label}
                 </span>
               </div>
 
               {tbl.guestName && (
-                <p className="text-xs font-semibold text-slate-700 mt-1 truncate">
+                <p className="text-xs text-[#1F1B16] mt-1.5 truncate">
                   {tbl.guestName}
                   {tbl.guestTier === 'VIP Gold' && (
-                    <span className="ml-1.5 text-[10px] text-[#AF52DE] font-bold">VIP</span>
+                    <span className="ml-2 font-mono text-[#AF52DE]">VIP</span>
                   )}
                 </p>
               )}
 
               {tbl.assignedWaiterName && (
-                <p className={`text-[11px] mt-0.5 ${isMine ? 'text-[#007AFF] font-semibold' : 'text-slate-400'}`}>
-                  Waiter: {tbl.assignedWaiterName}
+                <p className={`text-xs mt-0.5 font-mono tabular ${isMine ? 'text-[#007AFF]' : 'text-[#7B7266]'}`}>
+                  {tbl.assignedWaiterName.split(' ')[0]}
                   {tbl.status === 'occupied' && ` · ${elapsedMins(tbl.seatedAt)}m`}
                 </p>
               )}
 
               {tbl.guestAllergies && tbl.guestAllergies.length > 0 && (
-                <p className="text-[11px] font-bold text-[#FF5A52] flex items-center gap-1 mt-1">
-                  <AlertTriangle size={11} /> Allergy: {tbl.guestAllergies.join(', ')}
+                <p className="text-xs text-[#FF5A52] flex items-center gap-1.5 mt-1.5">
+                  <AlertTriangle size={14} strokeWidth={1.5} /> {tbl.guestAllergies.join(', ')}
                 </p>
               )}
 
               {readyItems > 0 && (
-                <div className="mt-1.5 px-2 py-1 rounded bg-[#34C759]/15 text-[#238A3D] text-[11px] font-bold">
-                  {readyItems} Dish(es) READY to serve!
+                <div className="mt-2 px-2.5 py-1 rounded-md bg-[#34C759]/10 text-[#16A34A] text-xs font-medium">
+                  {readyItems} ready to serve
                 </div>
               )}
 
-              {/* Quick Table Actions when selected */}
               {isSel && !transferSourceId && (
-                <div className="mt-2 pt-2 border-t border-slate-200/70 flex gap-1.5">
+                <div className="mt-2.5 pt-2.5 border-t border-[#1F1B16]/[0.06] flex gap-1.5">
                   {tbl.status === 'available' && (
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        seatTable(tbl.id, { waiterId, waiterName, guestName: 'Walk-in Guest' });
+                        seatTable(tbl.id, { waiterId, waiterName, guestName: 'Walk-in guest' });
                       }}
-                      className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded bg-[#007AFF] text-white text-[11px] font-semibold"
+                      className="flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg bg-[#1F1B16] text-[#FDFBF7] text-xs font-medium"
                     >
-                      <UserPlus size={11} /> Seat Guest
+                      <UserPlus size={14} strokeWidth={1.5} /> Seat guest
                     </button>
                   )}
                   {tbl.status === 'occupied' && (
                     <>
                       <button
                         onClick={(e) => { e.stopPropagation(); setTransferSourceId(tbl.id); }}
-                        className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded border border-slate-200 bg-white text-slate-700 text-[11px] font-semibold"
+                        className="flex-1 h-8 flex items-center justify-center gap-1 rounded-lg border border-[#1F1B16]/12 bg-white text-[#5E554A] text-xs font-medium"
                       >
-                        <ArrowRightLeft size={11} /> Move Table
+                        <ArrowRightLeft size={14} strokeWidth={1.5} /> Move
                       </button>
                       <button
                         onClick={(e) => { e.stopPropagation(); requestBill(tbl.id); }}
-                        className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded bg-[#FFCC00] text-slate-900 text-[11px] font-bold"
+                        className="flex-1 h-8 flex items-center justify-center gap-1 rounded-lg bg-[#EFE9DF] text-[#1F1B16] text-xs font-medium"
                       >
-                        <Receipt size={11} /> Ask for Bill
+                        <Receipt size={14} strokeWidth={1.5} /> Ask bill
                       </button>
                     </>
                   )}
